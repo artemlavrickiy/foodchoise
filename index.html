@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Для тебя, любимая❤️</title>
+
+<style>
+body {
+  margin: 0;
+  background: radial-gradient(circle at top, #ffc0cb, #ffb6c1);
+  color: #4a1a2b;
+  font-family: "Segoe UI", Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+#game {
+  width: 90%;
+  max-width: 720px;
+  background: rgba(234, 154, 166, 0.9);
+  padding: 30px;
+  border-radius: 18px;
+  box-shadow: 
+    0 0 60px rgba(255,105,180,0.2),
+    inset 0 0 30px rgba(255,182,193,0.1);
+  line-height: 1.6;
+  color: #4a1a2b;
+  position: relative;
+}
+
+.choice {
+  margin-top: 14px;
+  padding: 14px;
+  background: rgba(255,182,193,0.3);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.25s;
+  color: #4a1a2b;
+}
+
+.choice:hover {
+  background: rgba(255,105,180,0.5);
+  box-shadow: 0 0 12px rgba(255,20,147,0.3);
+}
+
+.choice.heart {
+  font-size: 24px;
+  background: rgba(255,182,193,0.2);
+  color: rgba(255,20,147,0.3);
+  cursor: default;
+  text-align: center;
+  transition: 0.3s;
+}
+
+.choice.heart.active {
+  color: #ff1493;
+  cursor: pointer;
+  background: rgba(255,105,180,0.5);
+}
+
+.choice.heart.active:hover {
+  transform: scale(1.2);
+}
+
+.heartFloating {
+  position: fixed;
+  bottom: -20px;
+  font-size: 24px;
+  color: rgba(255, 150, 190, 0.8);
+  animation: floatUp 4s linear forwards;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+@keyframes floatUp {
+  from { transform: translateY(0) scale(1); opacity: 1; }
+  to { transform: translateY(-110vh) scale(1.5); opacity: 0; }
+}
+
+.fade {
+  animation: fade 0.6s;
+}
+
+@keyframes fade {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+
+<body>
+<div id="game" class="fade"></div>
+
+<script>
+const game = document.getElementById("game");
+
+localStorage.removeItem("endings");
+let endings = [];
+
+// Сохраняем концовку и активируем сердечко после всех
+function saveEnding(id) {
+  if (!endings.includes(id)) {
+    endings.push(id);
+    localStorage.setItem("endings", JSON.stringify(endings));
+  }
+}
+
+// Показ текста с вариантами
+function show(text, choices = [], secret = false) {
+  game.innerHTML = `<p>${text.replace(/\n/g,"<br>")}</p>`;
+
+  choices.forEach(c => {
+    const div = document.createElement("div");
+    div.className = "choice";
+    div.innerText = c.text;
+    div.onclick = () => {
+      div.onclick = null;
+      c.action();
+    };
+    game.appendChild(div);
+  });
+
+  // Добавляем сердечко как четвёртую кнопку, только на начальном экране
+  if (!secret && text.includes("Выбирай так, как чувствуешь")) {
+    const heart = document.createElement("div");
+    heart.className = "choice heart";
+    heart.innerText = "❤";
+    // активность после всех концовок
+    if (endings.length >= 9) heart.classList.add("active");
+    heart.onclick = () => {
+      if (heart.classList.contains("active")) {
+        romanceIntro();
+      }
+    };
+    game.appendChild(heart);
+  }
+}
+
+/* 🌙 НАЧАЛО */
+function launchHearts() {
+  const interval = setInterval(() => {
+    const heart = document.createElement("div");
+    heart.className = "heartFloating";
+    heart.innerText = "❤";
+    heart.style.left = Math.random() * 100 + "vw";
+    heart.style.fontSize = (16 + Math.random() * 24) + "px";
+    heart.style.animationDuration = (3 + Math.random() * 3) + "s";
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 6000);
+  }, 250);
+  setTimeout(() => clearInterval(interval), 6000);
+}
+
+/* ▶ СТАРТ */
+function start() {
+  show(
+`Привет.
+
+Если ты сейчас здесь — значит, ты решила остаться чуть дольше.
+Мне это важно.
+
+Ты сидишь за столом.
+Он простой, но уютный.
+Перед тобой пустая тарелка.
+
+И странное чувство,
+будто кто-то заботливо ждёт,
+когда ты сделаешь первый шаг.
+
+Ты чувствуешь голод.
+Не обязательно телесный.
+Скорее… внутренний.
+
+Выбирай так, как чувствуешь.`,
+[
+  { text: "🍖 Хочется тепла и заботы", action: meat },
+  { text: "🍰 Хочется радости и эмоций", action: sweet },
+  { text: "🥗 Хочется тишины и покоя", action: simple }
+]);
+}
+
+/* 🍖 СЫТНО */
+function meat() {
+  show(
+`Здесь тепло.
+Очень тепло.
+
+Запах еды будто укутывает,
+как мягкий плед,
+как чьи-то надёжные руки.
+
+Иногда так хочется,
+чтобы о тебе заботились,
+чтобы каждый жест был нежным,
+а каждый взгляд — внимательным.
+
+Пусть это тепло обволакивает тебя,
+и ты чувствуешь спокойствие,
+радость и ощущение, что ты важна.`,
+[
+  { text: "Позволить себе всё", action: () => end(1, "Ты позволила себе это тепло, растворяешься в заботе и уюте, чувствуешь, как твоё сердце согревается.") },
+  { text: "Выбрать то, что действительно хочется", action: () => end(2, "Ты умеешь чувствовать меру, ценить моменты и принимать заботу, которая тебе нужна.") },
+  { text: "Оставить часть", action: () => end(3, "Ты знаешь, что можно выбирать и беречь себя, и это настоящая любовь к себе.") }
+]);
+}
+
+/* 🍰 ВКУСНО */
+function sweet() {
+  show(
+`Мягкий свет.
+Запах ванили и чего-то очень знакомого.
+
+Здесь нет спешки.
+Здесь разрешено радоваться.
+
+Каждый момент приносит тепло,
+улыбки, тихую радость и ощущение счастья,
+которое согревает внутри.`,
+[
+  { text: "Раствориться в удовольствии", action: () => end(4, "Ты позволяешь себе насладиться радостью, чувствуешь, как она мягко обволакивает тебя.") },
+  { text: "Выбрать один момент", action: () => end(5, "Ты ценишь каждое мгновение, позволяешь себе радоваться и замечать красоту вокруг.") },
+  { text: "Поделиться с кем-то", action: () => end(6, "Ты делишься радостью и любовь возвращается к тебе вдвойне, согревая сердце.") }
+]);
+}
+
+/* 🥗 ПРОСТО */
+function simple() {
+  show(
+`Тишина.
+Ничего лишнего.
+
+В этой тишине ты можешь просто быть собой.
+Слушать свои мысли, прислушиваться к сердцу,
+наслаждаться спокойствием и лёгкостью.
+
+Каждое мгновение — как мягкий свет,
+который окутывает тебя заботой и внутренним теплом.`,
+[
+  { text: "Взять только необходимое", action: () => end(7, "Ты бережно относишься к себе, выбираешь только то, что нужно и приятно.") },
+  { text: "Подумать о будущем", action: () => end(8, "Ты заботишься о себе и своих завтраках, строишь планы с теплом и вниманием.") },
+  { text: "Ничего не брать", action: () => end(9, "Ты доверяешь себе, отпускаешь лишнее и ощущаешь внутреннее спокойствие.") }
+]);
+}
+
+/* 🏁 КОНЦОВКИ */
+function end(id, text) {
+  saveEnding(id);
+  show(
+`${text}
+
+Ты уже открыла ${endings.length} из 9 историй.`,
+[
+  { text: "Вернуться к началу", action: start }
+]);
+}
+
+/* ❤️ СКРЫТАЯ РОМАНТИКА */
+function romanceIntro() {
+  show(
+`Ты была терпеливой.
+Честной.
+Настоящей.
+
+Теперь можно снять все маски.
+
+Это больше не игра.`,
+[
+  { text: "Остаться", action: romance }
+], true);
+}
+
+function romance() {
+  show(
+`Ты снова за тем же столом.
+
+Но теперь напротив — я.
+
+Настоящий.
+Немного волнуюсь.
+И очень рад, что ты здесь.
+
+— Я долго думал, как сказать тебе это.
+— И понял… словами проще всего.`,
+[
+  { text: "«Слушаю тебя»", action: romanceEnd },
+  { text: "Молча улыбнуться", action: romanceEnd },
+  { text: "Взять меня за руку", action: romanceEnd }
+], true);
+}
+
+function romanceEnd() {
+  show(
+`Я сжимаю твою руку в ответ.
+
+— Всё это было для тебя.
+— Потому что ты для меня важна.
+— И я счастлив, что ты здесь.
+
+Сейчас можно просто чувствовать момент:
+тишь, тепло, уют, сердечное спокойствие.`,
+[], true
+);
+
+  launchHearts();
+}
+
+/* ▶ START */
+start();
+</script>
+</body>
+</html>
